@@ -245,6 +245,7 @@ dependencies {
 }
 
 tasks.withType<ProcessResources>().configureEach {
+    inputs.property("version", project.version.toString())
     filesMatching("fabric.mod.json") {
         expand(mapOf("version" to version))
     }
