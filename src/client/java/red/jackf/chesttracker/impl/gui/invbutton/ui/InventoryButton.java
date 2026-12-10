@@ -11,10 +11,9 @@ import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import red.jackf.chesttracker.api.gui.ScreenBlacklist;
@@ -105,7 +104,9 @@ public class InventoryButton extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (!isDragging) {
             this.applyPosition(false);
             this.showExtraButtons(alwaysShowExtra() || this.isHovered() || this.isExpandedHover(mouseX, mouseY));
@@ -113,11 +114,11 @@ public class InventoryButton extends AbstractWidget {
             this.showExtraButtons(false);
         }
 
-        Identifier texture = TEXTURE.get(this.isActive(), this.isHoveredOrFocused());
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, this.getX() - 1, this.getY() - 1, IMAGE_SIZE, IMAGE_SIZE, -1);
+        Identifier texture = TEXTURE.get(this.isActive(), (this.isHovered() || this.isFocused()));
+        graphics.blitSprite(GuiPipeline.TEXTURED, texture, this.getX() - 1, this.getY() - 1, IMAGE_SIZE, IMAGE_SIZE, -1);
 
         for (AbstractWidget secondary : this.secondaryButtons) {
-            secondary.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            secondary.extractRenderState(graphics);
         }
     }
 
@@ -174,7 +175,7 @@ public class InventoryButton extends AbstractWidget {
             return true;
         }
         for (AbstractWidget secondary : this.secondaryButtons) {
-            if (secondary.visible && secondary.isMouseOver(mouseX, mouseY)) {
+            if (secondary.isVisible() && secondary.isMouseOver(mouseX, mouseY)) {
                 return true;
             }
         }
@@ -208,7 +209,7 @@ public class InventoryButton extends AbstractWidget {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         for (AbstractWidget secondary : this.secondaryButtons) {
-            if (secondary.visible && secondary.isMouseOver(event.x(), event.y()) && secondary.mouseReleased(event)) {
+            if (secondary.isVisible() && secondary.isMouseOver(event.x(), event.y()) && secondary.mouseReleased(event)) {
                 this.canDrag = false;
                 this.mouseDownStart = -1;
                 this.secondaryButtonClicked = false;
@@ -255,7 +256,7 @@ public class InventoryButton extends AbstractWidget {
         }
 
         for (AbstractWidget btn : secondaryButtons) {
-            if (btn.visible && btn.isMouseOver(event.x(), event.y())) {
+            if (btn.isVisible() && btn.isMouseOver(event.x(), event.y())) {
                 return false;
             }
         }
@@ -266,8 +267,8 @@ public class InventoryButton extends AbstractWidget {
             int newX = (int) event.x() - SIZE / 2;
             int newY = (int) event.y() - SIZE / 2;
 
-            newX = Mth.clamp(newX, 0, parent.width - SIZE);
-            newY = Mth.clamp(newY, 0, parent.height - SIZE);
+            newX = Math.clamp(newX, 0, parent.width - SIZE);
+            newY = Math.clamp(newY, 0, parent.height - SIZE);
 
             ScreenRectangle buttonRect = new ScreenRectangle(newX, newY, SIZE, SIZE);
             Set<ScreenRectangle> collisions = RectangleUtils.getCollidersFor(parent);

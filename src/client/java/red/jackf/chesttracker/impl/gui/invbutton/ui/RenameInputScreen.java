@@ -50,7 +50,7 @@ public class RenameInputScreen extends Screen {
         final int width = WIDTH - (2 * PADDING);
         final int height = HEIGHT - (2 * PADDING);
 
-        this.addRenderableOnly(new TextWidget(left,
+        this.renderables.add(new TextWidget(left,
                 top,
                 width,
                 Component.translatable("chesttracker.inventoryButton.rename"),
@@ -85,19 +85,19 @@ public class RenameInputScreen extends Screen {
         final int infoTop = top + 4 * GAP;
         final int infoLeft = left + blockPreviewSize;
 
-        this.addRenderableOnly(new SimpleItemWidget(this.preview, left, infoTop, blockPreviewSize));
+        this.renderables.add(new SimpleItemWidget(this.preview, left, infoTop, blockPreviewSize));
 
-        this.addRenderableOnly(new TextWidget(infoLeft,
+        this.renderables.add(new TextWidget(infoLeft,
                 infoTop,
                 infoWidth,
                 Component.literal(location.position().toShortString() + "@" + location.memoryKey().toString()),
                 0xFF_D0D0D0,
                 TextWidget.Alignment.LEFT));
 
-        this.addRenderableOnly(new MultiLineTextWidget(infoLeft,
+        this.renderables.add(new MultiLineTextWidget(infoLeft,
                 infoTop + GAP,
                 Component.translatable("chesttracker.inventoryButton.rename.clientOnlyWarning"),
-                this.font)).setMaxWidth(width - blockPreviewSize);
+                this.font).setMaxWidth(width - blockPreviewSize));
 
         final List<Button> bottomButtons = new ArrayList<>(3);
 

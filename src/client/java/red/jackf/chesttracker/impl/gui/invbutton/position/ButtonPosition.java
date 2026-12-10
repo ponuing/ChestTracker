@@ -3,7 +3,6 @@ package red.jackf.chesttracker.impl.gui.invbutton.position;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.util.Mth;
 import red.jackf.chesttracker.impl.gui.invbutton.CTButtonScreenDuck;
 import red.jackf.chesttracker.impl.gui.invbutton.ui.InventoryButton;
 import red.jackf.jackfredlib.api.base.codecs.JFLCodecs;
@@ -21,7 +20,7 @@ public record ButtonPosition(HorizontalAlignment xAlign, int xOffset, VerticalAl
         int left = ((CTButtonScreenDuck) screen).chesttracker$getLeft();
         int recipeWidth = PositionUtils.getRecipeComponentWidth(screen);
 
-        return Mth.clamp(switch (xAlign) {
+        return Math.clamp(switch (xAlign) {
             case screen_left -> xOffset;
             case screen_right -> screen.width - xOffset;
             case left_with_recipe -> left - recipeWidth + xOffset;
@@ -33,7 +32,7 @@ public record ButtonPosition(HorizontalAlignment xAlign, int xOffset, VerticalAl
     public int getY(AbstractContainerScreen<?> screen) {
         int top = ((CTButtonScreenDuck) screen).chesttracker$getTop();
 
-        return Mth.clamp(switch (yAlign) {
+        return Math.clamp(switch (yAlign) {
             case screen_top -> yOffset;
             case screen_bottom -> screen.height - yOffset;
             case top -> top + yOffset;

@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import red.jackf.chesttracker.impl.gui.invbutton.CTButtonScreenDuck;
 import red.jackf.chesttracker.impl.gui.invbutton.ui.InventoryButton;
@@ -56,8 +55,8 @@ public interface PositionUtils {
         mouseX -= InventoryButton.SIZE / 2;
         mouseY -= InventoryButton.SIZE / 2;
 
-        mouseX = Mth.clamp(mouseX, RectangleUtils.SCREEN_MARGIN, screen.width - RectangleUtils.SCREEN_MARGIN - InventoryButton.SIZE);
-        mouseY = Mth.clamp(mouseY, RectangleUtils.SCREEN_MARGIN, screen.height - RectangleUtils.SCREEN_MARGIN - InventoryButton.SIZE);
+        mouseX = Math.clamp(mouseX, RectangleUtils.SCREEN_MARGIN, screen.width - RectangleUtils.SCREEN_MARGIN - InventoryButton.SIZE);
+        mouseY = Math.clamp(mouseY, RectangleUtils.SCREEN_MARGIN, screen.height - RectangleUtils.SCREEN_MARGIN - InventoryButton.SIZE);
 
         if (!ignoreSnapping && !Minecraft.getInstance().hasShiftDown()) {
             Set<ScreenRectangle> collisions = RectangleUtils.getCollidersFor(screen);

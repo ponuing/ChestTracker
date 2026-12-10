@@ -44,7 +44,8 @@ public class HoldToConfirmButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(@NotNull GuiGraphicsExtractor graphics) {
+        float partialTick = graphics.partialTicks();
         super.extractDefaultSprite(graphics);
         this.extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
         if (progress > 0f) {
@@ -128,6 +129,6 @@ public class HoldToConfirmButton extends AbstractButton {
     }
 
     public void playDownSound(float pitch) {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch, 0.25F));
     }
 }

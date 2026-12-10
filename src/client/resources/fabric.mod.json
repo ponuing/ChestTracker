@@ -55,11 +55,11 @@
     }
   },
   "depends": {
-    "fabricloader": ">=0.18.4",
-    "minecraft": ">=26.3",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
     "java": ">=25",
-    "fabric-api": "*",
-    "yet_another_config_lib_v3": ">=3.9.0"
+    "fabric-api": ">=0.169.3",
+    "yet_another_config_lib_v3": ">=3.9.12"
   },
   "recommends": {
     "searchables": "*"

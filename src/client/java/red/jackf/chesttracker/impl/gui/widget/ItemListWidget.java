@@ -10,7 +10,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -54,13 +54,13 @@ public class ItemListWidget extends AbstractWidget {
     public void setItems(List<ItemStack> items) {
         this.items = items;
         int rows = getRows();
-        this.offset = Mth.clamp(this.offset, 0, Math.max((rows - gridHeight) * gridWidth, 0));
+        this.offset = Math.clamp(this.offset, 0, Math.max((rows - gridHeight) * gridWidth, 0));
     }
 
     private List<ItemStack> getOffsetItems() {
         if (this.items.isEmpty()) return Collections.emptyList();
-        int min = Mth.clamp(this.offset, 0, this.items.size() - 1);
-        int max = Mth.clamp(this.offset + gridWidth * gridHeight, 0, this.items.size());
+        int min = Math.clamp(this.offset, 0, this.items.size() - 1);
+        int max = Math.clamp(this.offset + gridWidth * gridHeight, 0, this.items.size());
         return this.items.subList(min, max);
     }
 
@@ -89,10 +89,12 @@ public class ItemListWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         this.hasTooltip = false;
         this.pendingTooltip = new ArrayList<>();
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, getWidth(), getHeight(),
+        graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_SPRITE, getWidth(), getHeight(),
                 0, 0, getX(), getY(), getWidth(), getHeight());
         this.renderItems(graphics);
         this.renderItemDecorations(graphics);
@@ -202,7 +204,7 @@ public class ItemListWidget extends AbstractWidget {
                 this.pendingTooltipY,
                 DefaultTooltipPositioner.INSTANCE,
                 null,
-                false
+                0
         );
     }
 

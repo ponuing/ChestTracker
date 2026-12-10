@@ -8,7 +8,7 @@ public record SimpleItemWidget(ItemStack stack, int x, int y, int size) implemen
     private static final int DEFAULT_ITEM_SIZE = 18;
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         final float factor = (float) this.size / DEFAULT_ITEM_SIZE;
 
         graphics.pose().pushMatrix();

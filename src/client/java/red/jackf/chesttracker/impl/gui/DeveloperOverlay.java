@@ -17,7 +17,7 @@ import java.util.Optional;
 
 public class DeveloperOverlay {
     public static void setup() {
-        HudElementRegistry.addLast(ChestTracker.id("dev_hud"), (graphics, delta) -> {
+        HudElementRegistry.addLast(ChestTracker.id("dev_hud"), graphics -> {
             var provider = ProviderHandler.INSTANCE.getCurrentProvider().orElse(null);
 
             if (!ChestTrackerConfig.INSTANCE.instance().debug.showDevHud) return;

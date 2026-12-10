@@ -1,6 +1,6 @@
 package red.jackf.chesttracker.impl.util;
 
-import net.minecraft.SharedConstants;
+import net.minecraft.util.FileUtil;
 
 import java.nio.file.Path;
 import java.util.regex.Pattern;
@@ -54,7 +54,7 @@ public class Strings {
      */
     public static String sanitizeForPath(String text) {
         if (text == null) return null;
-        char[] var3 = SharedConstants.ILLEGAL_FILE_CHARACTERS;
+        char[] var3 = FileUtil.ILLEGAL_FILE_CHARACTERS;
 
         for (char c : var3) {
             text = text.replace(c, '_');

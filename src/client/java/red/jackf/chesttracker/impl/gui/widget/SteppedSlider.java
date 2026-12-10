@@ -26,7 +26,7 @@ public abstract class SteppedSlider<T> extends AbstractSliderButton {
     public T getSelected() {
         int maxIndex = options.size() - 1;
         int index = Mth.floor(this.value * maxIndex + 0.5);
-        return options.get(Mth.clamp(index, 0, maxIndex));
+        return options.get(Math.clamp(index, 0, maxIndex));
     }
 
     @Override

@@ -4,7 +4,6 @@ import dev.isxander.yacl3.config.v2.api.ConfigClassHandler;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.util.Mth;
 import red.jackf.chesttracker.impl.ChestTracker;
 import red.jackf.chesttracker.impl.gui.GuiConstants;
 import red.jackf.chesttracker.impl.storage.backend.Backend.Type;
@@ -149,10 +148,10 @@ public class ChestTrackerConfig {
     }
 
     public void validate() {
-        this.gui.gridWidth = Mth.clamp(this.gui.gridWidth, GuiConstants.MIN_GRID_COLUMNS, GuiConstants.MAX_GRID_WIDTH);
-        this.gui.gridHeight = Mth.clamp(this.gui.gridHeight, GuiConstants.MIN_GRID_ROWS, GuiConstants.MAX_GRID_HEIGHT);
-        this.gui.itemListTextScale = Mth.clamp(this.gui.itemListTextScale, -6, 0);
-        this.rendering.nameRange = Mth.clamp(this.rendering.nameRange, 4, 24);
+        this.gui.gridWidth = Math.clamp(this.gui.gridWidth, GuiConstants.MIN_GRID_COLUMNS, GuiConstants.MAX_GRID_WIDTH);
+        this.gui.gridHeight = Math.clamp(this.gui.gridHeight, GuiConstants.MIN_GRID_ROWS, GuiConstants.MAX_GRID_HEIGHT);
+        this.gui.itemListTextScale = Math.clamp(this.gui.itemListTextScale, -6, 0);
+        this.rendering.nameRange = Math.clamp(this.rendering.nameRange, 4, 24);
         if (this.storage.storageBackend == null) this.storage.storageBackend = Type.NBT;
     }
 }

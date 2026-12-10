@@ -1,2 +1,4 @@
 accessWidener	v2	official
 accessible method net/minecraft/client/gui/components/tabs/TabNavigationBar currentTabIndex ()I
+# 26.4 removed addRenderableOnly; keep decorative elements outside the focus/interaction list.
+accessible field net/minecraft/client/gui/screens/Screen renderables Ljava/util/List;

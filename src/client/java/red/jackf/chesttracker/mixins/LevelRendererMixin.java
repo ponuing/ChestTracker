@@ -5,12 +5,11 @@ import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import org.joml.Matrix4fc;
-import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,8 +28,6 @@ public class LevelRendererMixin {
             boolean renderOutline,
             CameraRenderState cameraRenderState,
             GpuBufferSlice terrainFog,
-            Vector4f fogColor,
-            boolean shouldRenderSky,
             boolean consistentDepthRequired,
             CallbackInfo ci) {
 
@@ -51,6 +48,7 @@ public class LevelRendererMixin {
                         .createCommandEncoder()
                         .createRenderPass(
                                 () -> "ChestTracker",
+                                RenderPassLayout.simple("ChestTracker", mainTarget.getColorTexture().getFormat(), 1, mainTarget.getDepthTexture().getFormat()),
                                 mainTarget.getColorTextureView(),
                                 Optional.empty(),
                                 mainTarget.getDepthTextureView(),

@@ -28,7 +28,7 @@ public final class TextWidget implements Renderable {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
         var font = Minecraft.getInstance().font;
         var textX = x + (int) (alignment.factor * (width - font.width(text)));
         graphics.text(font, text, textX, y, colour, false);

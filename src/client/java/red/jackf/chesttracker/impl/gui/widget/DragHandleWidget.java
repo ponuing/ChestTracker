@@ -7,9 +7,8 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import red.jackf.chesttracker.impl.util.GuiUtil;
 
@@ -47,9 +46,9 @@ public class DragHandleWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
-                this.isHoveredOrFocused() ? TEXTURE.enabledFocused() : TEXTURE.enabled(),
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED,
+                (this.isHovered() || this.isFocused()) ? TEXTURE.enabledFocused() : TEXTURE.enabled(),
                 this.getX(), this.getY(), WIDTH, HEIGHT
         );
         if (this.target != null) {
@@ -65,7 +64,7 @@ public class DragHandleWidget extends AbstractWidget {
     }
 
     private void updateTarget(double mouseY) {
-        this.target = Mth.clamp((int) ((mouseY - this.highlightStartY + yHeight / 2) / yHeight), minIndex, maxIndex);
+        this.target = Math.clamp((int) ((mouseY - this.highlightStartY + yHeight / 2) / yHeight), minIndex, maxIndex);
     }
 
     @Override

@@ -63,6 +63,7 @@ public abstract class GuiMaterialListMixin extends GuiListBase<MaterialListEntry
                 request.accept(any.compact());
                 SearchInvoker.doSearch(request);
             }
+            return true;
         }));
     }
 
