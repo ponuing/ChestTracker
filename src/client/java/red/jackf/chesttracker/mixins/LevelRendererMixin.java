@@ -43,7 +43,8 @@ public class LevelRendererMixin {
                                 mainTarget.getColorTextureView(),
                                 Optional.empty(),
                                 mainTarget.getDepthTextureView(),
-                                OptionalDouble.of(0.0)
+                                // Labels use SEE_THROUGH; preserve world depth for later overlays.
+                                OptionalDouble.empty()
                         );
                 try {
                     RenderSystem.bindDefaultUniforms(renderPass);
