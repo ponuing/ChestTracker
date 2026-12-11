@@ -3,7 +3,7 @@ package red.jackf.chesttracker.impl.gui.widget;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -28,12 +28,12 @@ public class ItemButton extends Button {
     }
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(@NotNull GuiGraphicsExtractor graphics) {
         switch (background) {
             case VANILLA -> super.extractDefaultSprite(graphics);
             case CUSTOM -> {
                 Identifier texture = this.highlighted || this.isHovered() ? TEXTURE.enabledFocused() : TEXTURE.enabled();
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, getX(), getY(), SIZE, SIZE);
+                graphics.blitSprite(GuiPipeline.TEXTURED, texture, getX(), getY(), SIZE, SIZE);
             }
         }
         graphics.item(stack, this.getX() + 2, this.getY() + 2);

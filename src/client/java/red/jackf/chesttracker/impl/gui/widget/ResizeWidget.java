@@ -6,10 +6,9 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.Nullable;
 import red.jackf.chesttracker.impl.util.GuiUtil;
@@ -59,8 +58,8 @@ public class ResizeWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE,
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE,
                 this.getX(), this.getY(),
                 0, 0,
                 SIZE, SIZE,
@@ -85,8 +84,8 @@ public class ResizeWidget extends AbstractWidget {
 
     private void updateTarget() {
         this.target = Pair.of(
-                Mth.clamp((int)(currentWidth + totalDeltaX / stepSize), minWidth, maxWidth),
-                Mth.clamp((int)(currentHeight + totalDeltaY / stepSize), minHeight, maxHeight)
+                Math.clamp((int)(currentWidth + totalDeltaX / stepSize), minWidth, maxWidth),
+                Math.clamp((int)(currentHeight + totalDeltaY / stepSize), minHeight, maxHeight)
         );
     }
 

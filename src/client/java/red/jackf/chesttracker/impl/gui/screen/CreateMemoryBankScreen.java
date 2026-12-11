@@ -73,7 +73,7 @@ public class CreateMemoryBankScreen extends BaseUtilScreen {
 
         // ID
         var idLabel = translatable("chesttracker.gui.id");
-        this.addRenderableOnly(new TextWidget(this.left + GuiConstants.MARGIN,
+        this.renderables.add(new TextWidget(this.left + GuiConstants.MARGIN,
                 y,
                 idLabel,
                 TextColours.getLabelColour()));
@@ -110,7 +110,7 @@ public class CreateMemoryBankScreen extends BaseUtilScreen {
 
         // Name
         var nameLabel = translatable("mco.backup.entry.name");
-        this.addRenderableOnly(new TextWidget(this.left + GuiConstants.MARGIN,
+        this.renderables.add(new TextWidget(this.left + GuiConstants.MARGIN,
                 y,
                 nameLabel,
                 TextColours.getLabelColour()));

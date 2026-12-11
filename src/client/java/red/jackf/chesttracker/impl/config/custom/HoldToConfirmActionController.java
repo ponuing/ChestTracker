@@ -60,8 +60,9 @@ public class HoldToConfirmActionController implements Controller<BiConsumer<YACL
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-            super.extractRenderState(graphics, mouseX, mouseY, delta);
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            super.extractRenderState(graphics);
+            float delta = graphics.deltaTracker().getRealtimeDeltaTicks();
             if (progress > 0f)
                 graphics.fill(getDimension().x() + 1,
                         getDimension().y() + 1,
@@ -79,7 +80,7 @@ public class HoldToConfirmActionController implements Controller<BiConsumer<YACL
             }
 
             if (!this.isAvailable()) held.clear();
-            if (this.held.contains(-1) && !this.isMouseOver(mouseX, mouseY)) held.remove(-1);
+            if (this.held.contains(-1) && !this.isMouseOver(graphics.mouseX(), graphics.mouseY())) held.remove(-1);
         }
 
         public void executeAction() {

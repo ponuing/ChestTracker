@@ -23,10 +23,10 @@ public class WidgetZOffsetWrapper<T extends AbstractWidget> extends AbstractWidg
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.pose().pushMatrix(); // 2D equivalent of pushPose()
         guiGraphics.pose().translate(0.0f, 0.0f); // only X and Y; no Z in Matrix3x2fStack
-        ((AbstractWidgetAccessor) baseWidget).extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        ((AbstractWidgetAccessor) baseWidget).extractWidgetRenderState(guiGraphics);
         guiGraphics.pose().popMatrix(); // 2D equivalent of popPose()
     }
 

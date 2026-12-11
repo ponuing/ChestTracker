@@ -14,7 +14,7 @@ public interface AbstractWidgetAccessor {
     void setHeight(int height);
 
     @Invoker("extractWidgetRenderState")
-    void extractWidgetRenderState(GuiGraphicsExtractor graphics, int x, int y, float partial);
+    void extractWidgetRenderState(GuiGraphicsExtractor graphics);
 
     @Invoker("updateWidgetNarration")
     void updateWidgetNarration(NarrationElementOutput output);

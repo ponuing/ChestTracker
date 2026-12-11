@@ -105,7 +105,7 @@ public class EditMemoryBankScreen extends BaseUtilScreen {
                 b -> this.onClose()));
 
         // details label
-        this.addRenderableOnly(new TextWidget(this.left + GuiConstants.MARGIN,
+        this.renderables.add(new TextWidget(this.left + GuiConstants.MARGIN,
                                               top + GuiConstants.MARGIN,
                                               this.menuWidth - GuiConstants.MARGIN - 2 * GuiConstants.SMALL_MARGIN - CLOSE_BUTTON_SIZE,
                                               Storage.getBackendLabel(memoryBank.id()),
@@ -114,7 +114,7 @@ public class EditMemoryBankScreen extends BaseUtilScreen {
 
         // ID
         var idLabel = translatable("chesttracker.gui.id");
-        this.addRenderableOnly(new TextWidget(this.left + GuiConstants.MARGIN,
+        this.renderables.add(new TextWidget(this.left + GuiConstants.MARGIN,
                                               this.top + ID_TOP,
                                               idLabel,
                                               TextColours.getLabelColour()));
@@ -122,14 +122,14 @@ public class EditMemoryBankScreen extends BaseUtilScreen {
         var bankIdText = Component.literal(this.memoryBank.id());
         if (ChestTrackerConfig.INSTANCE.instance().gui.hideMemoryIds)
             bankIdText = bankIdText.withStyle(ChatFormatting.OBFUSCATED);
-        this.addRenderableOnly(new TextWidget(this.left + GuiConstants.MARGIN + font.width(idLabel) + 4,
+        this.renderables.add(new TextWidget(this.left + GuiConstants.MARGIN + font.width(idLabel) + 4,
                                               this.top + ID_TOP,
                                               bankIdText,
                                               TextColours.getLabelColour()));
 
         // Name
         var nameLabel = translatable("mco.backup.entry.name");
-        this.addRenderableOnly(new TextWidget(this.left + GuiConstants.MARGIN,
+        this.renderables.add(new TextWidget(this.left + GuiConstants.MARGIN,
                                               this.top + NAME_TOP,
                                               nameLabel,
                                               TextColours.getLabelColour()));
@@ -671,7 +671,7 @@ public class EditMemoryBankScreen extends BaseUtilScreen {
 
     private void addSetting(AbstractWidget widget, SettingsTab tab) {
         this.addRenderableWidget(widget);
-        widget.visible = false;
+        widget.setVisible(false);
         settingsMap.put(tab, widget);
     }
 
@@ -679,7 +679,7 @@ public class EditMemoryBankScreen extends BaseUtilScreen {
         if (settingsTabSelector != null)
             settingsTabSelector.setHighlight(tab);
         for (Map.Entry<SettingsTab, AbstractWidget> entry : settingsMap.entries())
-            entry.getValue().visible = entry.getKey() == tab;
+            entry.getValue().setVisible(entry.getKey() == tab);
     }
 
     private int getSingleSettingsColumnWidth() {

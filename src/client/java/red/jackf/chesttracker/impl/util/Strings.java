@@ -1,6 +1,6 @@
 package red.jackf.chesttracker.impl.util;
 
-import net.minecraft.SharedConstants;
+import net.minecraft.util.FileUtil;
 
 import java.nio.file.Path;
 import java.util.regex.Pattern;
@@ -50,13 +50,11 @@ public class Strings {
 
     /**
      * Makes a string of text safe to be used as a windows file (and thus a *nix file).
-     * Adjusted from net.minecraft.FileUtil
+     * Adjusted from net.minecraft.util.FileUtil
      */
     public static String sanitizeForPath(String text) {
         if (text == null) return null;
-        char[] var3 = SharedConstants.ILLEGAL_FILE_CHARACTERS;
-
-        for (char c : var3) {
+        for (char c : FileUtil.ILLEGAL_FILE_CHARACTERS) {
             text = text.replace(c, '_');
         }
 

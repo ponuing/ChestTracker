@@ -78,7 +78,7 @@ public class MemoryBankManagerScreen extends BaseUtilScreen {
                 .collect(Collectors.toMap(Pair::getFirst, p -> p.getSecond().get(), (a, b) -> a, LinkedHashMap::new));
 
         // backend label
-        this.addRenderableOnly(new TextWidget(this.left + GuiConstants.MARGIN,
+        this.renderables.add(new TextWidget(this.left + GuiConstants.MARGIN,
                 top + GuiConstants.MARGIN,
                 this.menuWidth - GuiConstants.MARGIN - 2 * GuiConstants.SMALL_MARGIN - BUTTON_SIZE,
                 Component.translatable("chesttracker.gui.memoryManager.selectedBackend", ChestTrackerConfig.INSTANCE.instance().storage.storageBackend.name()),

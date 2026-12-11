@@ -45,7 +45,7 @@ public class CompatibilitySettings {
 
     private static Component filterRegex(Component component, Pattern regex) {
         MutableComponent base = Component.empty();
-        component.visit((style, str) -> {
+        component.visitUnbounded((style, str) -> {
             String filtered = regex.matcher(str).replaceAll("");
             if (!filtered.isBlank()) {
                 base.append(Component.literal(filtered).withStyle(style));

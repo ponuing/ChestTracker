@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import red.jackf.chesttracker.impl.gui.invbutton.CTButtonScreenDuck;
 import red.jackf.chesttracker.impl.gui.invbutton.ui.InventoryButton;
@@ -17,6 +16,12 @@ import java.util.Set;
  * Calculation Methods for buttons
  */
 public interface PositionUtils {
+    static int clampButtonPosition(int position, int screenSize, int margin) {
+        int available = Math.max(0, screenSize - InventoryButton.SIZE);
+        int inset = Math.min(margin, available / 2);
+        return Math.clamp(position, inset, available - inset);
+    }
+
     /**
      * Gets the recipe book component current visible on screen, if any.
      */
@@ -56,8 +61,8 @@ public interface PositionUtils {
         mouseX -= InventoryButton.SIZE / 2;
         mouseY -= InventoryButton.SIZE / 2;
 
-        mouseX = Mth.clamp(mouseX, RectangleUtils.SCREEN_MARGIN, screen.width - RectangleUtils.SCREEN_MARGIN - InventoryButton.SIZE);
-        mouseY = Mth.clamp(mouseY, RectangleUtils.SCREEN_MARGIN, screen.height - RectangleUtils.SCREEN_MARGIN - InventoryButton.SIZE);
+        mouseX = clampButtonPosition(mouseX, screen.width, RectangleUtils.SCREEN_MARGIN);
+        mouseY = clampButtonPosition(mouseY, screen.height, RectangleUtils.SCREEN_MARGIN);
 
         if (!ignoreSnapping && !Minecraft.getInstance().hasShiftDown()) {
             Set<ScreenRectangle> collisions = RectangleUtils.getCollidersFor(screen);

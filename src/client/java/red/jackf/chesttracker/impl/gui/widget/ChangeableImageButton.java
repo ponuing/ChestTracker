@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -29,9 +29,9 @@ public class ChangeableImageButton extends Button {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        Identifier resourceLocation = this.sprites.get(this.isActive(), this.isHoveredOrFocused());
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY(), this.width, this.height);
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        Identifier resourceLocation = this.sprites.get(this.isActive(), (this.isHovered() || this.isFocused()));
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, resourceLocation, this.getX(), this.getY(), this.width, this.height);
     }
 
     @Environment(EnvType.CLIENT)

@@ -7,7 +7,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.apache.logging.log4j.Logger;
 import red.jackf.chesttracker.api.memory.CommonKeys;
@@ -50,7 +49,7 @@ public class MemoryIntegrity {
                     .progressPuller(toast1 -> {
                         if (toast1.getProgress() >= 1f) return Optional.empty();
                         if (currentEntryList.isEmpty()) return Optional.empty();
-                        return Optional.of(Mth.clamp((float) lastEntryListIndex / currentEntryList.size(), 0, 1));
+                        return Optional.of(Math.clamp((float) lastEntryListIndex / currentEntryList.size(), 0, 1));
                     }).build());
 
     private MemoryIntegrity() {
