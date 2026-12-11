@@ -30,8 +30,8 @@ public enum ModIcon implements IGuiIcon {
     }
 
     @Override
-    public void renderAt(GuiContext ctx, int x, int y, float zLevel, boolean enabled, boolean selected) {
-        RenderUtils.drawTexturedRect(ctx, this.getTexture(), x, y, this.getU(), this.getV(), this.getWidth(), this.getHeight(), zLevel);
+    public void renderAt(GuiContext ctx, int x, int y, boolean enabled, boolean selected) {
+        RenderUtils.drawTexturedRect(ctx, this.getTexture(), x, y, this.getU(), this.getV(), this.getWidth(), this.getHeight());
     }
 
     @Override

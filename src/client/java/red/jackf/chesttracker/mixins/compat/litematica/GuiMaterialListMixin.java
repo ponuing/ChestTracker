@@ -51,7 +51,7 @@ public abstract class GuiMaterialListMixin extends GuiListBase<MaterialListEntry
                 StringUtils.translate("chesttracker.compatibility.litematica.searchMissing"),
                 StringUtils.translate("chesttracker.title"));
 
-        this.addButton(searchButton, ((buttonBase, i) -> {
+        this.addButton(searchButton, (buttonBase, i) -> {
             SearchRequest request = new SearchRequest();
             AnyOfCriterion any = new AnyOfCriterion();
 
@@ -63,7 +63,8 @@ public abstract class GuiMaterialListMixin extends GuiListBase<MaterialListEntry
                 request.accept(any.compact());
                 SearchInvoker.doSearch(request);
             }
-        }));
+            return true;
+        });
     }
 
     @Inject(method = "initGui", at = @At("RETURN"))

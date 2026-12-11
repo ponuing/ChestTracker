@@ -42,6 +42,7 @@ public abstract class WidgetMaterialListEntryMixin extends WidgetListEntrySortab
                 SearchRequest request = new SearchRequest();
                 SearchRequestPopulator.addItemStack(request, stack, SearchRequestPopulator.Context.INVENTORY_PRECISE);
                 SearchInvoker.doSearch(request);
+                return true;
             });
         }
 
