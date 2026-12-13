@@ -139,6 +139,7 @@
   "chesttracker.gui.editMemoryKeys.useDefaultIconOrdering": "Use Default Icon Ordering",
 
   "chesttracker.storage.json.fileSize": "File Size: %s",
+  "chesttracker.storage.restoredFromBackup": "A memory file was damaged and has been restored from its backup",
 
   "chesttracker.config.open": "Open",
   "chesttracker.config.requiresRestart": "Requires the game to restart!",

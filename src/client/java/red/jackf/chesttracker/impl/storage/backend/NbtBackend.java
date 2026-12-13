@@ -32,15 +32,13 @@ public class NbtBackend extends FileBasedBackend {
     @Override
     public @Nullable MemoryBankImpl load(String id, @Nullable HolderLookup.Provider registries) {
         var meta = loadMetadata(id);
-        if (meta.isEmpty()) return null;
         var path = Constants.STORAGE_DIR.resolve(id + extension());
-        var result = Misc.time(() -> FileUtil.loadFromNbt(MemoryBankImpl.DATA_CODEC, path, registries));
+        var result = Misc.time(() -> readOrRestore(path, file -> FileUtil.loadFromNbt(MemoryBankImpl.DATA_CODEC, file, registries)));
         if (result.getFirst().isPresent()) {
             LOGGER.debug("Loaded {} in {}ns", path, result.getSecond());
-            return new MemoryBankImpl(meta.get(), result.getFirst().get());
-        } else {
-            return new MemoryBankImpl(meta.get(), new HashMap<>());
+            return new MemoryBankImpl(meta.orElseGet(() -> rebuildMetadata(id)), result.getFirst().get());
         }
+        return meta.map(metadata -> new MemoryBankImpl(metadata, new HashMap<>())).orElse(null);
     }
 
     @Override

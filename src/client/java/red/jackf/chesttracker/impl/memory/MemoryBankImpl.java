@@ -35,6 +35,7 @@ public class MemoryBankImpl implements MemoryBank {
     private final Map<Identifier, MemoryKeyImpl> memoryKeys;
     private Metadata metadata;
     private String id;
+    private boolean unsavedChanges = false;
 
     public MemoryBankImpl(Metadata metadata, Map<Identifier, MemoryKeyImpl> keys) {
         this.metadata = metadata;
@@ -58,6 +59,17 @@ public class MemoryBankImpl implements MemoryBank {
         this.metadata = metadata;
     }
 
+    /**
+     * Whether memories or overrides have changed since the last save.
+     */
+    public boolean hasUnsavedChanges() {
+        return unsavedChanges;
+    }
+
+    public void markSaved() {
+        this.unsavedChanges = false;
+    }
+
     ///////////////////////
     // MEMORY MANAGEMENT //
     ///////////////////////
@@ -75,6 +87,7 @@ public class MemoryBankImpl implements MemoryBank {
      * @param key Key to remove
      */
     public void removeKey(Identifier key) {
+        this.unsavedChanges = true;
         this.memoryKeys.remove(key);
     }
 
@@ -155,6 +168,7 @@ public class MemoryBankImpl implements MemoryBank {
 
     @Override
     public void addMemory(Identifier keyId, BlockPos location, Memory memory) {
+        this.unsavedChanges = true;
         MemoryKeyImpl key = this.getOrCreateKeyInternal(keyId);
 
         key.add(location, memory);
@@ -169,6 +183,7 @@ public class MemoryBankImpl implements MemoryBank {
     public void removeMemory(Identifier key, BlockPos pos) {
         MemoryKeyImpl memoryKey = this.memoryKeys.get(key);
         if (memoryKey != null) {
+            this.unsavedChanges = true;
             memoryKey.remove(pos);
             if (memoryKey.isEmpty()) {
                 this.memoryKeys.remove(key);
@@ -185,6 +200,7 @@ public class MemoryBankImpl implements MemoryBank {
 
         var override = overrides.computeIfAbsent(pos, pos1 -> new OverrideInfo());
         override.setManualMode(mode);
+        this.unsavedChanges = true;
 
         if (!override.shouldKeep()) {
             overrides.remove(pos);
@@ -206,6 +222,7 @@ public class MemoryBankImpl implements MemoryBank {
 
         OverrideInfo override = overrides.computeIfAbsent(pos, pos1 -> new OverrideInfo());
         override.setCustomName(name);
+        this.unsavedChanges = true;
 
         // set to keep when adding a custom name
         if (!shouldRemove) {

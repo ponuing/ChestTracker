@@ -1,6 +1,8 @@
 package red.jackf.chesttracker.impl.storage;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.HolderLookup;
@@ -25,6 +27,9 @@ public class Storage {
     private static final Logger LOGGER = ChestTracker.getLogger("Storage");
     public static Backend backend;
 
+    private static final int AUTOSAVE_INTERVAL_TICKS = 5 * 60 * SharedConstants.TICKS_PER_SECOND;
+    private static int ticksSinceSave = 0;
+
     public static void setBackend(Backend backend) {
         Storage.backend = backend;
     }
@@ -37,6 +42,14 @@ public class Storage {
         // on pause
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof PauseScreen) MemoryBankAccessImpl.INSTANCE.save();
+        });
+
+        // periodically, so a crash doesn't lose everything since the last pause. Saving a large bank takes long enough
+        // to be felt, so only when there's something new
+        ClientTickEvents.END_LEVEL_TICK.register(level -> {
+            if (++ticksSinceSave < AUTOSAVE_INTERVAL_TICKS) return;
+            if (MemoryBankAccessImpl.INSTANCE.getLoadedInternal().map(MemoryBankImpl::hasUnsavedChanges).orElse(false))
+                MemoryBankAccessImpl.INSTANCE.save();
         });
     }
 
@@ -106,6 +119,8 @@ public class Storage {
             registries = level.registryAccess();
         }
 
+        ticksSinceSave = 0;
+        bank.markSaved();
         bank.getMetadata().updateModified();
         backend.save(bank, registries);
     }

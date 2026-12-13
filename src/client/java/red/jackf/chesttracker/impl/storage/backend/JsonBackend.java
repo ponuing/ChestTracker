@@ -1,7 +1,6 @@
 package red.jackf.chesttracker.impl.storage.backend;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.util.Util;
@@ -19,6 +18,7 @@ import red.jackf.chesttracker.impl.memory.metadata.Metadata;
 import red.jackf.chesttracker.impl.util.Constants;
 import red.jackf.chesttracker.impl.util.FileUtil;
 import red.jackf.chesttracker.impl.util.Misc;
+import red.jackf.chesttracker.impl.util.SafeFiles;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -49,31 +49,32 @@ public class JsonBackend extends FileBasedBackend {
         DynamicOps<JsonElement> ops = registries == null ? JsonOps.INSTANCE : registries.createSerializationContext(JsonOps.INSTANCE);
 
         Optional<Metadata> metadata = loadMetadata(id);
-        if (metadata.isEmpty()) return null;
         Path dataPath = Constants.STORAGE_DIR.resolve(id + extension());
-        var result = Misc.time(() -> {
-            if (Files.isRegularFile(dataPath)) {
-                try {
-                    var str = FileUtils.readFileToString(dataPath.toFile(), StandardCharsets.UTF_8);
-                    var json = FileUtil.gson().fromJson(str, JsonElement.class);
-                    var decoded = MemoryBankImpl.DATA_CODEC.decode(ops, json);
-                    if (decoded.isError()) {
-                        //noinspection OptionalGetWithoutIsPresent
-                        throw new IOException("Invalid Memories JSON: %s".formatted(decoded.error().get().message()));
-                    } else {
-                        //noinspection OptionalGetWithoutIsPresent
-                        return decoded.result().get().getFirst();
-                    }
-                } catch (JsonParseException | IOException ex) {
-                    LOGGER.error("Error loading %s".formatted(dataPath), ex);
-                    FileUtil.tryMove(dataPath, dataPath.resolveSibling(dataPath.getFileName() + ".corrupt"), StandardCopyOption.REPLACE_EXISTING);
-                }
+        var result = Misc.time(() -> readOrRestore(dataPath, file -> readMemories(file, ops)));
+        if (result.getFirst().isPresent()) {
+            LOGGER.debug("Loaded {} in {}ns", dataPath, result.getSecond());
+            return new MemoryBankImpl(metadata.orElseGet(() -> rebuildMetadata(id)), result.getFirst().get());
+        }
+        return metadata.map(meta -> new MemoryBankImpl(meta, new HashMap<>())).orElse(null);
+    }
+
+    private Optional<Map<Identifier, MemoryKeyImpl>> readMemories(Path dataPath, DynamicOps<JsonElement> ops) {
+        if (!Files.isRegularFile(dataPath)) return Optional.empty();
+        try {
+            var str = FileUtils.readFileToString(dataPath.toFile(), StandardCharsets.UTF_8);
+            var json = FileUtil.gson().fromJson(str, JsonElement.class);
+            var decoded = MemoryBankImpl.DATA_CODEC.decode(ops, json);
+            if (decoded.isError()) {
+                //noinspection OptionalGetWithoutIsPresent
+                throw new IOException("Invalid Memories JSON: %s".formatted(decoded.error().get().message()));
             }
-            return null;
-        });
-        Map<Identifier, MemoryKeyImpl> data = result.getFirst() == null ? new HashMap<>() : result.getFirst();
-        LOGGER.debug("Loaded {} in {}ns", dataPath, result.getSecond());
-        return new MemoryBankImpl(metadata.get(), data);
+            //noinspection OptionalGetWithoutIsPresent
+            return Optional.of(decoded.result().get().getFirst());
+        } catch (IOException | RuntimeException ex) {
+            LOGGER.error("Error loading %s".formatted(dataPath), ex);
+            FileUtil.tryMove(dataPath, dataPath.resolveSibling(dataPath.getFileName() + ".corrupt"), StandardCopyOption.REPLACE_EXISTING);
+            return Optional.empty();
+        }
     }
 
     @Override
@@ -288,11 +289,10 @@ public class JsonBackend extends FileBasedBackend {
             Path path = Constants.STORAGE_DIR.resolve(memoryBank.getId() + extension());
 
             try {
-                Files.createDirectories(path.getParent());
                 Optional<JsonElement> memoryJson = MemoryBankImpl.DATA_CODEC.encodeStart(ops, memoryBank.getMemories())
                         .resultOrPartial(Util.prefix("Error encoding memories", LOGGER::error));
                 if (memoryJson.isPresent()) {
-                    FileUtils.write(path.toFile(), FileUtil.gson().toJson(memoryJson.get()), StandardCharsets.UTF_8);
+                    SafeFiles.write(path, temp -> Files.writeString(temp, FileUtil.gson().toJson(memoryJson.get())));
                     return true;
                 } else {
                     LOGGER.error("Unknown error encoding memories for {}", memoryBank.getId());
