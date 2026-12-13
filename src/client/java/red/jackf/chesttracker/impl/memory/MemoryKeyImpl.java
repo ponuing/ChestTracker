@@ -3,8 +3,11 @@ package red.jackf.chesttracker.impl.memory;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 import red.jackf.chesttracker.api.memory.Memory;
 import red.jackf.chesttracker.api.memory.MemoryKey;
 import red.jackf.chesttracker.api.memory.counting.CountingPredicate;
@@ -77,6 +80,20 @@ public class MemoryKeyImpl implements MemoryKey {
     }
 
     /**
+     * The loaded entity an entity-backed memory came from. The UUID wins over the network ID, as IDs are handed out anew
+     * every session and a stored one may belong to an unrelated entity by now.
+     */
+    public static @Nullable Entity findEntity(ClientLevel level, Memory memory) {
+        if (memory.entityUuid() != null) return level.getEntity(memory.entityUuid());
+        return memory.entityId() != null ? level.getEntity(memory.entityId()) : null;
+    }
+
+    private static boolean isSameEntity(Memory first, Memory second) {
+        if (first.entityUuid() != null && second.entityUuid() != null) return first.entityUuid().equals(second.entityUuid());
+        return first.entityId() != null && first.entityId().equals(second.entityId());
+    }
+
+    /**
      * View of memories with entity-backed entries mapped to their current positions; entries whose entity is not loaded
      * are omitted.
      */
@@ -87,7 +104,7 @@ public class MemoryKeyImpl implements MemoryKey {
             Integer entityId = entry.getValue().entityId();
             if (entityId != null) {
                 if (level == null) continue;
-                var entity = level.getEntity(entityId);
+                var entity = findEntity(level, entry.getValue());
                 if (entity == null) continue;
                 visible.put(entity.blockPosition(), entry.getValue());
             } else {
@@ -116,12 +133,11 @@ public class MemoryKeyImpl implements MemoryKey {
             return;
         }
 
-        // If this memory comes from an entity, replace any existing memory for the same entity id
+        // If this memory comes from an entity, replace any existing memory for the same entity
         if (memory.entityId() != null) {
             BlockPos toRemove = null;
             for (Map.Entry<BlockPos, Memory> entry : this.memories.entrySet()) {
-                Integer existingId = entry.getValue().entityId();
-                if (existingId != null && existingId.equals(memory.entityId())) {
+                if (entry.getValue().entityId() != null && isSameEntity(entry.getValue(), memory)) {
                     toRemove = entry.getKey();
                     break;
                 }
@@ -189,13 +205,11 @@ public class MemoryKeyImpl implements MemoryKey {
         List<List<ItemStack>> items = this.memories.entrySet().stream()
                 .filter(entry -> {
                     Integer entityId = entry.getValue().entityId();
-                    java.util.UUID entityUuid = entry.getValue().entityUuid();
                     BlockPos pos = entry.getKey();
                     if (entityId != null) {
                         if (!entitiesEnabled) return false;
                         if (level == null) return false;
-                        var entity = level.getEntity(entityId);
-                        if (entity == null && entityUuid != null) entity = level.getEntity(entityUuid);
+                        var entity = findEntity(level, entry.getValue());
                         if (entity == null) return false;
                         // refresh id if it changed
                         if (entityId != entity.getId()) entry.getValue().touch(this.memoryBank.getMetadata().getLoadedTime(), level.getGameTime());
@@ -232,13 +246,11 @@ public class MemoryKeyImpl implements MemoryKey {
 
             // For entity memories, use the live entity position and skip if not present
             Integer entityId = entry.getValue().entityId();
-            java.util.UUID entityUuid = entry.getValue().entityUuid();
             Integer liveEntityId = entityId;
             if (entityId != null) {
                 if (!entitiesEnabled) continue;
                 if (level == null) continue;
-                var entity = level.getEntity(entityId);
-                if (entity == null && entityUuid != null) entity = level.getEntity(entityUuid);
+                var entity = findEntity(level, entry.getValue());
                 if (entity == null) continue;
                 liveEntityId = entity.getId();
                 resultPos = entity.blockPosition();

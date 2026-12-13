@@ -15,6 +15,8 @@ import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -27,6 +29,7 @@ import red.jackf.chesttracker.api.providers.ProviderUtils;
 import red.jackf.chesttracker.impl.config.ChestTrackerConfig;
 import red.jackf.chesttracker.impl.memory.MemoryBankAccessImpl;
 import red.jackf.chesttracker.impl.memory.MemoryBankImpl;
+import red.jackf.chesttracker.impl.memory.MemoryKeyImpl;
 import red.jackf.whereisit.client.api.RenderUtils;
 import red.jackf.whereisit.config.WhereIsItConfig;
 
@@ -93,8 +96,15 @@ public class NameRenderer {
         @Nullable Memory focused = null;
 
         if (hitResult instanceof BlockHitResult blockHit && blockHit.getType() != HitResult.Type.MISS) {
+            // entity memories are stored under the block the entity was at, which it may have left since
             focused = key.get(blockHit.getBlockPos())
-                    .filter(Memory::hasCustomName)
+                    .filter(memory -> memory.entityId() == null && memory.hasCustomName())
+                    .orElse(null);
+        } else if (hitResult instanceof EntityHitResult entityHit && MC.level != null) {
+            focused = key.getNamedMemories().values().stream()
+                    .filter(memory -> memory.entityId() != null
+                            && MemoryKeyImpl.findEntity(MC.level, memory) == entityHit.getEntity())
+                    .findFirst()
                     .orElse(null);
         }
 
@@ -105,12 +115,17 @@ public class NameRenderer {
             Set<BlockPos> alreadyRendering = RenderUtils.getCurrentlyRenderedWithNames();
 
             for (var entry : named.entrySet()) {
-                if (entry.getValue() == focused) continue;
-                if (alreadyRendering.contains(entry.getKey())) continue;
-                if (entry.getKey().distToCenterSqr(MC.player.position()) < maxRangeSq) {
-                    Component name = entry.getValue().renderName();
+                Memory memory = entry.getValue();
+                if (memory == focused) continue;
+
+                Vec3 pos = labelPosition(memory);
+                if (pos == null) continue;
+
+                BlockPos blockPos = memory.entityId() == null ? entry.getKey() : BlockPos.containing(pos.subtract(0, 1, 0));
+                if (alreadyRendering.contains(blockPos)) continue;
+                if (blockPos.distToCenterSqr(MC.player.position()) < maxRangeSq) {
+                    Component name = memory.renderName();
                     if (name != null && !isBlockedLabel(name)) {
-                        Vec3 pos = entry.getValue().getCenterPosition().add(0, 1, 0);
                         scheduledLabels.add(new ScheduledLabel(pos, name, false));
                     }
                 }
@@ -119,11 +134,24 @@ public class NameRenderer {
 
         if (focused != null) {
             Component name = focused.renderName();
-            if (name != null && !isBlockedLabel(name)) {
-                Vec3 pos = focused.getCenterPosition().add(0, 1, 0);
+            Vec3 pos = labelPosition(focused);
+            if (name != null && pos != null && !isBlockedLabel(name)) {
                 scheduledLabels.add(new ScheduledLabel(pos, name, true));
             }
         }
+    }
+
+    /**
+     * Where to draw a memory's label, or null to not draw it. Labels of entity memories follow their entity, and are
+     * hidden while it isn't around.
+     */
+    private static @Nullable Vec3 labelPosition(Memory memory) {
+        if (memory.entityId() == null) return memory.getCenterPosition().add(0, 1, 0);
+        if (!ChestTrackerConfig.INSTANCE.instance().storage.entityMemories || MC.level == null) return null;
+
+        Entity entity = MemoryKeyImpl.findEntity(MC.level, memory);
+        if (entity == null) return null;
+        return entity.getPosition(MC.getDeltaTracker().getGameTimeDeltaPartialTick(false)).add(0, 1, 0);
     }
 
     private static boolean isBlockedLabel(Component name) {
