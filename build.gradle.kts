@@ -218,7 +218,7 @@ dependencies {
     compileOnly("com.terraformersmc:modmenu:${properties["modmenu_version"]}")
     localRuntime("com.terraformersmc:modmenu:${properties["modmenu_version"]}")
     localRuntime("maven.modrinth:jei:${properties["jei_modrinth_id"]}")
-    localRuntime("maven.modrinth:mezzconfig:2jLYB6UC")
+    localRuntime("maven.modrinth:mezzconfig:${properties["mezzconfig_modrinth_id"]}")
 
     // Shulker Box Tooltip
     compileOnly("com.misterpemodder:shulkerboxtooltip-fabric:${properties["shulkerboxtooltip_version"]}")
@@ -246,6 +246,7 @@ dependencies {
 }
 
 tasks.withType<ProcessResources>().configureEach {
+    inputs.property("version", project.version.toString())
     filesMatching("fabric.mod.json") {
         expand(mapOf("version" to version))
     }
