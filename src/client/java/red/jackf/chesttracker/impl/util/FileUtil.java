@@ -41,7 +41,6 @@ public class FileUtil {
     public static <T> boolean saveToNbt(T object, Codec<T> codec, Path path, @Nullable HolderLookup.Provider registries) {
         try {
             DynamicOps<Tag> ops = registries == null ? NbtOps.INSTANCE : registries.createSerializationContext(NbtOps.INSTANCE);
-            Files.createDirectories(path.getParent());
             DataResult<Tag> tag = codec.encodeStart(ops, object);
 
             // If the registry-aware encode fails, fall back to plain NBT ops to avoid crashing.
@@ -52,7 +51,7 @@ public class FileUtil {
             if (tag.isError()) {
                 throw new IOException("Error encoding to NBT %s".formatted(tag.error().get()));
             } else if (tag.isSuccess() && tag.result().get() instanceof CompoundTag compound) {
-                NbtIo.writeCompressed(compound, path);
+                SafeFiles.write(path, temp -> NbtIo.writeCompressed(compound, temp));
                 return true;
             } else {
                 throw new IOException("Error encoding to NBT: not a compound tag: %s".formatted(tag.result().get()));
@@ -83,7 +82,7 @@ public class FileUtil {
                 } else {
                     return loaded.result().map(Pair::getFirst);
                 }
-            } catch (IOException ex) {
+            } catch (IOException | RuntimeException ex) {
                 LOGGER.error("Error loading object at {}", path, ex);
                 FileUtil.tryMove(path, path.resolveSibling(path.getFileName() + ".corrupt"), StandardCopyOption.REPLACE_EXISTING);
             }
