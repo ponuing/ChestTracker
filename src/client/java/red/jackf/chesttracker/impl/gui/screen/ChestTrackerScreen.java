@@ -18,9 +18,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import red.jackf.chesttracker.impl.ChestTracker;
+import red.jackf.chesttracker.api.memory.CommonKeys;
 import red.jackf.chesttracker.api.memory.counting.CountingPredicate;
 import red.jackf.chesttracker.api.providers.ProviderUtils;
 import red.jackf.chesttracker.impl.compat.Compatibility;
+import red.jackf.chesttracker.impl.compat.mods.ChestTrackerWhereIsItPlugin;
 import red.jackf.chesttracker.impl.compat.mods.searchables.SearchablesUtil;
 import red.jackf.chesttracker.impl.config.ChestTrackerConfig;
 import red.jackf.chesttracker.impl.config.ChestTrackerConfigScreenBuilder;
@@ -57,6 +59,7 @@ public class ChestTrackerScreen extends Screen {
     private static final int SMALL_MENU_WIDTH = 192;
     private static final int SMALL_MENU_HEIGHT = 156;
     private boolean initializedOnce = false;
+    private boolean hasInventoryTab;
 
     private static ContainerFilter containerFilter = ContainerFilter.ALL;
     private static ItemSort itemSort = ItemSort.COUNT_DESCENDING;
@@ -114,7 +117,8 @@ public class ChestTrackerScreen extends Screen {
         super.init();
 
         // items
-        this.itemList = new ItemListWidget(left + GRID_LEFT, top + GRID_TOP, liveGridWidth, liveGridHeight);
+        this.itemList = new ItemListWidget(left + GRID_LEFT, top + GRID_TOP, liveGridWidth, liveGridHeight,
+                request -> ChestTrackerWhereIsItPlugin.findItem(currentMemoryKey, parent, request));
 
         // scroll
         this.scroll = this.addRenderableWidget(new VerticalScrollWidget(left + menuWidth - 19, top + GRID_TOP, this.itemList.getHeight(), Component.empty()));
@@ -229,6 +233,9 @@ public class ChestTrackerScreen extends Screen {
             }));
 
         // key buttons
+        hasInventoryTab = bank.getKeys().contains(CommonKeys.QUICK_SHULKERS);
+        if (!hasInventoryTab && CommonKeys.QUICK_SHULKERS.equals(currentMemoryKey))
+            currentMemoryKey = ProviderUtils.getPlayersCurrentKey().orElse(ChestTracker.id("unknown"));
         // fix bad order on first open of screen, kind of hacky
         bank.getKeys().forEach(loc -> bank.getMetadata().getVisualSettings().getOrCreateIcon(loc));
 
@@ -258,7 +265,9 @@ public class ChestTrackerScreen extends Screen {
                 buttons.get(resloc).setHighlighted(true);
             }, ItemButton.Background.CUSTOM));
 
-            button.setTooltip(Tooltip.create(Component.literal(resloc.toString())));
+            button.setTooltip(Tooltip.create(resloc.equals(CommonKeys.QUICK_SHULKERS)
+                    ? translatable("chesttracker.gui.quickShulkers")
+                    : Component.literal(resloc.toString())));
 
             buttons.put(resloc, button);
 
@@ -267,6 +276,13 @@ public class ChestTrackerScreen extends Screen {
         }
 
         updateItems();
+    }
+
+    public void onInventoryChanged(MemoryBankImpl bank) {
+        if (hasInventoryTab != bank.getKeys().contains(CommonKeys.QUICK_SHULKERS))
+            rebuildWidgets();
+        else if (CommonKeys.QUICK_SHULKERS.equals(currentMemoryKey))
+            updateItems();
     }
 
     private void cycleItemSort(ChangeableImageButton button) {

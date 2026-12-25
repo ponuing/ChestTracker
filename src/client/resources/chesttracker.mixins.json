@@ -16,6 +16,9 @@
     "compat.litematica.GuiMaterialListMixin",
     "compat.litematica.MaterialListUtilsMixin",
     "compat.litematica.WidgetMaterialListEntryMixin",
+    "compat.quickshulker.ClientUtilInvoker",
+    "compat.quickshulker.OpenShulkerPacketMixin",
+    "compat.quickshulker.QuickShulkerUtilMixin",
     "datafix.V1460Mixin",
     "LevelRendererMixin"
   ],

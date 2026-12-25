@@ -80,7 +80,7 @@ public class JsonBackend extends FileBasedBackend {
     public boolean save(MemoryBankImpl memoryBank, @Nullable HolderLookup.Provider registries) {
         if (ChestTrackerConfig.INSTANCE.instance().storage.AsyncSaving) {
             String id = memoryBank.getId();
-            int entriesCount = memoryBank.getMemories().values().stream()
+            int entriesCount = memoryBank.getStoredMemories().values().stream()
                     .mapToInt(key -> key.getMemories().size())
                     .sum();
 
@@ -89,7 +89,7 @@ public class JsonBackend extends FileBasedBackend {
                     ? JsonOps.INSTANCE
                     : registries.createSerializationContext(JsonOps.INSTANCE);
             var metadataSnapshot = memoryBank.getMetadata().deepCopy();
-            var memoriesSnapshot = new HashMap<>(memoryBank.getMemories());
+            var memoriesSnapshot = new HashMap<>(memoryBank.getStoredMemories());
             metadataSnapshot.updateModified();
 
             LOGGER.debug("Created snapshot for {} ({} entries)", id, entriesCount);
@@ -289,7 +289,7 @@ public class JsonBackend extends FileBasedBackend {
 
             try {
                 Files.createDirectories(path.getParent());
-                Optional<JsonElement> memoryJson = MemoryBankImpl.DATA_CODEC.encodeStart(ops, memoryBank.getMemories())
+                Optional<JsonElement> memoryJson = MemoryBankImpl.DATA_CODEC.encodeStart(ops, memoryBank.getStoredMemories())
                         .resultOrPartial(Util.prefix("Error encoding memories", LOGGER::error));
                 if (memoryJson.isPresent()) {
                     FileUtils.write(path.toFile(), FileUtil.gson().toJson(memoryJson.get()), StandardCharsets.UTF_8);
