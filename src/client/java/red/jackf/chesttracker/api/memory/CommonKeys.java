@@ -26,4 +26,6 @@ public interface CommonKeys {
 
     // Share Ender Chest - https://modrinth.com/mod/share-ender-chest
     Identifier SHARE_ENDER_CHEST = Identifier.fromNamespaceAndPath("shareenderchest", "contents");
+
+    Identifier QUICK_SHULKERS = Identifier.fromNamespaceAndPath("quickshulker", "shulker_boxes");
 }

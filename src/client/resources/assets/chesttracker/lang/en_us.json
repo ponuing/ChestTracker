@@ -35,6 +35,7 @@
   "chesttracker.gui.id": "ID",
   "chesttracker.gui.open": "Open",
   "chesttracker.gui.resize": "Resize GUI",
+  "chesttracker.gui.quickShulkers": "Inventory Shulker Boxes",
   "chesttracker.gui.containerFilter": "Container: %s",
   "chesttracker.gui.containerFilter.all": "All",
   "chesttracker.gui.containerFilter.chests": "Chests",

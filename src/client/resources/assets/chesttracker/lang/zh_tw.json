@@ -29,6 +29,7 @@
   "chesttracker.gui.id": "ID",
   "chesttracker.gui.open": "開啟",
   "chesttracker.gui.resize": "調整介面大小",
+  "chesttracker.gui.quickShulkers": "背包界伏盒",
   "chesttracker.gui.containerFilter": "容器：%s",
   "chesttracker.gui.containerFilter.all": "全部",
   "chesttracker.gui.containerFilter.chests": "儲物箱",

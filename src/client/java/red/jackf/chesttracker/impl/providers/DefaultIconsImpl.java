@@ -11,6 +11,7 @@ import java.util.List;
 public class DefaultIconsImpl {
     private static final List<MemoryKeyIcon> ICONS = Lists.newArrayList(
             new MemoryKeyIcon(CommonKeys.ENDER_CHEST_KEY, Items.ENDER_CHEST.getDefaultInstance()),
+            new MemoryKeyIcon(CommonKeys.QUICK_SHULKERS, Items.SHULKER_BOX.getDefaultInstance()),
 
             new MemoryKeyIcon(CommonKeys.OVERWORLD, Items.GRASS_BLOCK.getDefaultInstance()),
             new MemoryKeyIcon(CommonKeys.THE_NETHER, Items.NETHERRACK.getDefaultInstance()),

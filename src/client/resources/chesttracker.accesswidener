@@ -1,3 +1,4 @@
 accessWidener	v2	official
 accessible method net/minecraft/client/gui/components/tabs/TabNavigationBar currentTabIndex ()I
+accessible method net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen selectTab (Lnet/minecraft/world/item/CreativeModeTab;)V
 accessible field net/minecraft/client/gui/screens/Screen renderables Ljava/util/List;

@@ -47,13 +47,13 @@ public class NbtBackend extends FileBasedBackend {
     public boolean save(MemoryBankImpl memoryBank, @Nullable HolderLookup.Provider registries) {
         if (ChestTrackerConfig.INSTANCE.instance().storage.AsyncSaving) {
             String id = memoryBank.getId();
-            int entriesCount = memoryBank.getMemories().values().stream()
+            int entriesCount = memoryBank.getStoredMemories().values().stream()
                     .mapToInt(key -> key.getMemories().size())
                     .sum();
 
             // Taking snapshots of data before transferring it in an async stream (thread safety)
             var metadataSnapshot = memoryBank.getMetadata().deepCopy();
-            var memoriesSnapshot = new HashMap<>(memoryBank.getMemories());
+            var memoriesSnapshot = new HashMap<>(memoryBank.getStoredMemories());
             metadataSnapshot.updateModified();
             LOGGER.debug("Created snapshot for {} ({} entries)", id, entriesCount);
 
@@ -226,7 +226,7 @@ public class NbtBackend extends FileBasedBackend {
             LOGGER.debug("Saving {}", memoryBank.getId());
             memoryBank.getMetadata().updateModified();
             if (!saveMetadata(memoryBank.getId(), memoryBank.getMetadata())) return false;
-            return FileUtil.saveToNbt(memoryBank.getMemories(), MemoryBankImpl.DATA_CODEC, Constants.STORAGE_DIR.resolve(memoryBank.getId() + extension()), registries);
+            return FileUtil.saveToNbt(memoryBank.getStoredMemories(), MemoryBankImpl.DATA_CODEC, Constants.STORAGE_DIR.resolve(memoryBank.getId() + extension()), registries);
         }
     }
 

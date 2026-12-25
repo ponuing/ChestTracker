@@ -1,13 +1,16 @@
 package red.jackf.chesttracker.impl.memory;
 
+import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import red.jackf.chesttracker.api.ClientBlockSource;
+import red.jackf.chesttracker.api.memory.CommonKeys;
 import red.jackf.chesttracker.api.memory.Memory;
 import red.jackf.chesttracker.api.memory.MemoryBank;
 import red.jackf.chesttracker.api.memory.MemoryKey;
@@ -33,12 +36,15 @@ public class MemoryBankImpl implements MemoryBank {
     ////////////
 
     private final Map<Identifier, MemoryKeyImpl> memoryKeys;
+    private final InventoryShulkers inventoryShulkers = new InventoryShulkers();
     private Metadata metadata;
     private String id;
 
     public MemoryBankImpl(Metadata metadata, Map<Identifier, MemoryKeyImpl> keys) {
         this.metadata = metadata;
         this.memoryKeys = keys;
+        // Discard legacy per-open records; the player's inventory is authoritative.
+        this.memoryKeys.remove(CommonKeys.QUICK_SHULKERS);
         this.memoryKeys.values().forEach(key -> key.setMemoryBank(this));
     }
 
@@ -67,6 +73,23 @@ public class MemoryBankImpl implements MemoryBank {
      */
     public Map<Identifier, MemoryKeyImpl> getMemories() {
         return memoryKeys;
+    }
+
+    /** Live inventory contents must not be persisted or expired like world containers. */
+    public Map<Identifier, MemoryKeyImpl> getStoredMemories() {
+        return Maps.filterKeys(memoryKeys, key -> !CommonKeys.QUICK_SHULKERS.equals(key));
+    }
+
+    public boolean refreshInventory(Inventory inventory) {
+        if (!inventoryShulkers.update(inventory)) return false;
+        MemoryKeyImpl snapshot = inventoryShulkers.snapshot();
+        if (snapshot.isEmpty()) {
+            memoryKeys.remove(CommonKeys.QUICK_SHULKERS);
+        } else {
+            snapshot.setMemoryBank(this);
+            memoryKeys.put(CommonKeys.QUICK_SHULKERS, snapshot);
+        }
+        return true;
     }
 
     /**
